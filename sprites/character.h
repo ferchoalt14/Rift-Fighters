@@ -1,0 +1,61 @@
+#ifndef CHARACTER_H
+#define CHARACTER_H
+
+class Character
+{
+public:
+    enum Frame { Idle, Jump1, Jump2, Jump3, Kneel, Punch1, Punch2, Punch3,
+                 Walk1, Walk2, Walk3, BackingUp1, BackingUp2, BackingUp3, BackingUp4, Guard1, Guard2, Kick1, Kick2, Kick3, Special1Frame1, Special1Frame2, Special1Frame3, Special1Frame4,
+                 Hitted1, Hitted2, Air1, Air2, Ground, GetUp1, GetUp2, GetUp3, Special2Frame1, Special2Frame2, Special2Frame3, Special2Frame4,
+                 Ultimate1, Ultimate2, Ultimate3, Ultimate4, Ultimate5, Ultimate6, Ultimate7, Ultimate8, Ultimate9, Ultimate10, Ultimate11, Ultimate12, Walk4, FrameCount };
+    enum State { Standing, JumpPrep, Airborne, Landing, CrouchEnter, Crouched,
+                 CrouchExit, Punching, Walking, BackingUp, GuardEnter, Guarding, GuardExit, Kicking,
+                 CastingSpecial1, HitReact, LaunchPrep, Knockback, Downed, Recovering, CastingSpecial2, CastingUltimate };
+
+    static constexpr double worldWidth = 2400.0;
+    static constexpr double viewportWidth = 960.0;
+    static constexpr double minX = 145.0;
+    static constexpr double maxX = worldWidth - minX;
+    static constexpr double startX = 350.0;
+
+    virtual ~Character() = default;
+    virtual void reset();
+    void setArenaWidth(double width);
+    double arenaWidth() const { return arenaWidth_; }
+    double rightLimit() const { return arenaWidth_ - minX; }
+    virtual const char *name() const = 0;
+    virtual void special1() = 0;
+    virtual void special2() = 0;
+    virtual void ultimate() = 0;
+    void jump();
+    void punch();
+    void kick();
+    void setGuard(bool down);
+    void testHit(bool launch);
+    void setCrouch(bool down);
+    void setMovement(bool left, bool right);
+    virtual void step(double dt);
+    virtual Frame frame() const;
+    State state() const { return current; }
+    double height() const { return y; }
+    double position() const { return x; }
+    double cameraTarget() const;
+protected:
+    virtual void stepAbility(double dt) = 0;
+    virtual Frame abilityFrame() const = 0;
+    void enter(State next);
+    void resumeGround();
+    bool canStartAction() const;
+    State current = Standing;
+    double elapsed = 0.0;
+    double x = startX;
+    double y = 0.0;
+    double velocity = 0.0;
+    bool guardHeld = false;
+    bool crouchHeld = false;
+    bool leftHeld = false;
+    bool rightHeld = false;
+    double arenaWidth_ = worldWidth;
+};
+
+#endif
