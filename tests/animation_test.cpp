@@ -15,6 +15,7 @@ void advance(GojoAnimation &a, int ticks) {
 int main() {
     using G = GojoAnimation;
     G a;
+    a.beginRound(); check(a.frame()==G::Intro1,"Gojo intro"); advance(a,90); check(a.frame()==G::Idle,"Gojo intro ends");
     check(a.frame() == G::Idle, "initial idle");
     a.jump(); check(a.frame() == G::Jump1, "jump preparation");
     advance(a, 16); check(a.frame() == G::Jump2 && a.height() > 0, "jump rise");
@@ -38,11 +39,12 @@ int main() {
     a.reset(); check(a.frame() == G::Idle && a.height() == 0, "reset");
     check(a.position() == G::startX && a.cameraTarget() == 0, "initial position and camera");
     a.setMovement(false, true);
-    check(a.state() == G::Walking && a.frame() == G::BackingUp3, "walk intro");
-    advance(a, 12); check(a.frame() == G::Walk1 && a.position() > G::startX, "first walk frame");
-    advance(a, 12); check(a.frame() == G::Walk2, "second walk frame");
-    advance(a, 12); check(a.frame() == G::Walk3, "third walk frame");
-    advance(a, 11); check(a.frame() == G::Walk4, "fourth walk frame");
+    check(a.state() == G::Walking && a.frame() == G::Walk1, "walk starts");
+    for (auto expected : {G::Walk2, G::Walk3, G::Walk1, G::Walk4, G::Walk5}) {
+        const auto previous = a.frame();
+        for (int n = 0; n < 20 && a.frame() == previous; ++n) advance(a, 1);
+        check(a.frame() == expected && a.position() > G::startX, "walk cycle");
+    }
     advance(a, 120); check(a.cameraTarget() > 0 && a.cameraTarget() < G::worldWidth-G::viewportWidth, "scrolling camera");
     const double before = a.position();
     a.setMovement(false, false); advance(a, 30);
@@ -123,9 +125,8 @@ int main() {
     check(G::blueSpec.targetVelocity(100,1000)==0 && G::purpleSpec.targetVelocity(100,150)==0,"Force radius and none");
     for (const auto &stage : stages) {
         a.setArenaWidth(stage.worldWidth(540)); a.reset();
-        check(stage.displayWidthA(540)>960 && stage.displayWidthB(540)>960,"full stage aspect ratio");
-        check(std::abs(stage.displayWidthA(540)/540-stage.widthA/double(stage.heightA))<1e-9,"aspect ratio A");
-        check(std::abs(stage.displayWidthB(540)/540-stage.widthB/double(stage.heightB))<1e-9,"aspect ratio B");
+        check(stage.worldWidth(540)>960,"map wider than screen");
+        check(std::abs(stage.worldWidth(540)/540-stage.width/double(stage.height))<1e-9,"aspect ratio");
         check(stage.groundFraction>0.8 && stage.groundFraction<1.0,"valid floor");
         fighter.ultimate();
         check(a.frame()==G::Ultimate1,"ultimate starts through base interface");

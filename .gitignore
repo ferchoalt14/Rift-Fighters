@@ -1,3 +1,5 @@
-build/ 
-out/ 
-CMakeLists.txt.user*
+/build*/
+/.qtcreator/
+/CMakeLists.txt.user*
+/CMakeCache.txt
+/CMakeFiles/

@@ -1,5 +1,18 @@
 <RCC>
   <qresource prefix="/">
+    <file>scenarios/castleDemitrescuPanorama.jpg</file>
+    <file>scenarios/firepalacePanorama.jpg</file>
+    <file>scenarios/funfairPanorama.jpg</file>
+    <file>scenarios/haddonfieldPanorama.jpg</file>
+    <file>scenarios/hellPanorama.jpg</file>
+    <file>scenarios/luginicaPanorama.jpg</file>
+    <file>scenarios/manorPanorama.jpg</file>
+    <file>scenarios/nightCityPanorama.jpg</file>
+    <file>scenarios/racoonCityPanorama.jpg</file>
+    <file>scenarios/seattleDowntownPanorama.jpg</file>
+    <file>scenarios/shibuyaPanorama.jpg</file>
+    <file>scenarios/voughtPanorama.jpg</file>
+    <file>scenarios/wallmariaPanorama.jpg</file>
     <file>sprites/Gojo/blue1.png</file>
     <file>sprites/Gojo/blue2.png</file>
     <file>sprites/Gojo/blue3.png</file>
@@ -30,6 +43,7 @@
     <file>sprites/Gojo/gojoKick2.png</file>
     <file>sprites/Gojo/gojoKick3.png</file>
     <file>sprites/Gojo/gojoKneel.png</file>
+    <file>sprites/Gojo/gojoPresentation.png</file>
     <file>sprites/Gojo/gojoPunch1.png</file>
     <file>sprites/Gojo/gojoPunch2.png</file>
     <file>sprites/Gojo/gojoPunch3.png</file>
@@ -52,6 +66,7 @@
     <file>sprites/Gojo/gojoWalk2.png</file>
     <file>sprites/Gojo/gojoWalk3.png</file>
     <file>sprites/Gojo/gojoWalk4.png</file>
+    <file>sprites/Gojo/gojoWalk5.png</file>
     <file>sprites/Gojo/gojoulti8.png</file>
     <file>sprites/Gojo/hollowPurple1.png</file>
     <file>sprites/Gojo/hollowPurple2.png</file>
@@ -60,18 +75,71 @@
     <file>sprites/Gojo/red2.png</file>
     <file>sprites/Gojo/red3.png</file>
     <file>sprites/Gojo/red4.png</file>
-    <file>scenarios/castleDemitrescuPanorama.jpg</file>
-    <file>scenarios/firepalacePanorama.jpg</file>
-    <file>scenarios/funfairPanorama.jpg</file>
-    <file>scenarios/haddonfieldPanorama.jpg</file>
-    <file>scenarios/hellPanorama.jpg</file>
-    <file>scenarios/luginicaPanorama.jpg</file>
-    <file>scenarios/nightCityPanorama.jpg</file>
-    <file>scenarios/racoonCityPanorama.jpg</file>
-    <file>scenarios/seattleDowntownPanorama.jpg</file>
-    <file>scenarios/shibuyaPanorama.jpg</file>
-    <file>scenarios/voughtPanorama.jpg</file>
-    <file>scenarios/wallmariaPanorama.jpg</file>
-      <file>scenarios/manorPanorama.jpg</file>
-    </qresource>
+    <file>sprites/Zuko/FireUltiImpact.png</file>
+    <file>sprites/Zuko/ZukoFists5.png</file>
+    <file>sprites/Zuko/ZukoUlti2.png</file>
+    <file>sprites/Zuko/dragonBreath.png</file>
+    <file>sprites/Zuko/fireBall.png</file>
+    <file>sprites/Zuko/fireImpact.png</file>
+    <file>sprites/Zuko/fireWall.png</file>
+    <file>sprites/Zuko/zukoAir.png</file>
+    <file>sprites/Zuko/zukoAir2.png</file>
+    <file>sprites/Zuko/zukoBackingUp1.png</file>
+    <file>sprites/Zuko/zukoBackingUp2.png</file>
+    <file>sprites/Zuko/zukoBackingUp3.png</file>
+    <file>sprites/Zuko/zukoBackingUp4.png</file>
+    <file>sprites/Zuko/zukoBackingUp5.png</file>
+    <file>sprites/Zuko/zukoCrouchJump.png</file>
+    <file>sprites/Zuko/zukoFireBall1.png</file>
+    <file>sprites/Zuko/zukoFireBall2.png</file>
+    <file>sprites/Zuko/zukoFireBall3.png</file>
+    <file>sprites/Zuko/zukoFireWall1.png</file>
+    <file>sprites/Zuko/zukoFireWall2.png</file>
+    <file>sprites/Zuko/zukoFireWall3.png</file>
+    <file>sprites/Zuko/zukoFists1.png</file>
+    <file>sprites/Zuko/zukoFists2.png</file>
+    <file>sprites/Zuko/zukoFists3.png</file>
+    <file>sprites/Zuko/zukoFists4.png</file>
+    <file>sprites/Zuko/zukoFists6.png</file>
+    <file>sprites/Zuko/zukoGround1.png</file>
+    <file>sprites/Zuko/zukoGround2.png</file>
+    <file>sprites/Zuko/zukoGround3.png</file>
+    <file>sprites/Zuko/zukoGround4.png</file>
+    <file>sprites/Zuko/zukoGround5.png</file>
+    <file>sprites/Zuko/zukoHitted1.png</file>
+    <file>sprites/Zuko/zukoHitted2.png</file>
+    <file>sprites/Zuko/zukoHittedHard1.png</file>
+    <file>sprites/Zuko/zukoIdle.png</file>
+    <file>sprites/Zuko/zukoInicio.png</file>
+    <file>sprites/Zuko/zukoInicio2.png</file>
+    <file>sprites/Zuko/zukoJump2.png</file>
+    <file>sprites/Zuko/zukoJump3.png</file>
+    <file>sprites/Zuko/zukoJump4.png</file>
+    <file>sprites/Zuko/zukoJump5.png</file>
+    <file>sprites/Zuko/zukoKick1.png</file>
+    <file>sprites/Zuko/zukoKick2.png</file>
+    <file>sprites/Zuko/zukoKick3.png</file>
+    <file>sprites/Zuko/zukoKick4.png</file>
+    <file>sprites/Zuko/zukoKick5.png</file>
+    <file>sprites/Zuko/zukoKick6.png</file>
+    <file>sprites/Zuko/zukoKick7.png</file>
+    <file>sprites/Zuko/zukoLose1.png</file>
+    <file>sprites/Zuko/zukoLose2.png</file>
+    <file>sprites/Zuko/zukoLose3.png</file>
+    <file>sprites/Zuko/zukoLose4.png</file>
+    <file>sprites/Zuko/zukoPresentation.png</file>
+    <file>sprites/Zuko/zukoUlti1.png</file>
+    <file>sprites/Zuko/zukoUlti3.png</file>
+    <file>sprites/Zuko/zukoUlti4.png</file>
+    <file>sprites/Zuko/zukoUlti5.png</file>
+    <file>sprites/Zuko/zukoUlti6.png</file>
+    <file>sprites/Zuko/zukoUlti7.png</file>
+    <file>sprites/Zuko/zukoWalk1.png</file>
+    <file>sprites/Zuko/zukoWalk2.png</file>
+    <file>sprites/Zuko/zukoWalk3.png</file>
+    <file>sprites/Zuko/zukoWin1.png</file>
+    <file>sprites/Zuko/zukoWin2.png</file>
+    <file>sprites/Zuko/zukoWin3.png</file>
+    <file>sprites/Zuko/zukojCrouchJump2.png</file>
+  </qresource>
 </RCC>

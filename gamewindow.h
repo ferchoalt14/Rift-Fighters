@@ -8,8 +8,10 @@
 #include <QElapsedTimer>
 #include <array>
 #include "gojoanimation.h"
+#include "zuko.h"
 #include "stage.h"
 
+class QLabel;
 class QPushButton;
 class QStackedWidget;
 class QKeyEvent;
@@ -22,7 +24,7 @@ class Arena : public QWidget
 {
 public:
     explicit Arena(QWidget *parent = nullptr);
-    void start(int stageIndex);
+    void start(int stageIndex, bool useZuko);
     void stop();
 protected:
     void paintEvent(QPaintEvent *) override;
@@ -37,7 +39,8 @@ private:
         double scale = 0.23;
         double anchorX = 590.0;
     };
-    std::array<Sprite, GojoAnimation::FrameCount> sprites;
+    std::array<Sprite, Character::FrameCount> sprites, zukoSprites;
+    QPixmap fireBallSprite, fireImpactSprite, fireWallSprite, dragonBreathSprite, fireUltiImpactSprite;
     std::array<QPixmap, 4> redSprites;
     std::array<QPixmap, 3> blueSprites, purpleSprites;
     QPixmap stageImage;
@@ -45,12 +48,17 @@ private:
     double worldWidth = Character::worldWidth;
     double floorY = 475.0;
     GojoAnimation gojo;
+    Zuko zuko;
+    Character *player = &gojo;
+    bool isZuko = false;
     QTimer timer;
     QElapsedTimer clock;
     bool leftHeld = false;
     bool rightHeld = false;
     double cameraX = 0.0;
     void loadSprites();
+    void loadZukoSprites();
+    void drawZukoEffects(QPainter &p);
     void tick();
     void drawRed(QPainter &p);
     void drawBlue(QPainter &p);
@@ -65,6 +73,12 @@ private:
     QStackedWidget *pages;
     Arena *arena;
     QWidget *selector;
+    QWidget *characterSelector;
+    QLabel *stageHint;
+    QPushButton *mapGojoButton = nullptr;
+    QPushButton *mapZukoButton = nullptr;
+    void chooseCharacter(bool useZuko);
+    bool selectedZuko = false;
     QPushButton *playButton;
     void play();
     void selectStage(int index);

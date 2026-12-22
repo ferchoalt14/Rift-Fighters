@@ -1,54 +1,22 @@
-RIFT FIGHTERS - Prototipo 04
+IMPORTANTE: INSTALACION LIMPIA
 
-Abrir CMakeLists.txt en Qt Creator con Qt 6 (o Qt 5) y compilador C++17.
-Extraer en una carpeta nueva; no mezclar con versiones previas.
-JUGAR abre el selector de los 13 escenarios. ESC vuelve al selector y luego al menu.
-El juego se compila por defecto; las pruebas son opcionales.
+1. Cerrar el proyecto anterior en Qt Creator.
+2. Extraer el ZIP en una ubicacion nueva, sin copiar sobre RiftFighters ni dentro de sprites, scenarios o tests.
+3. Abrir unicamente RiftFighters_P06_Limpio/CMakeLists.txt. Seleccionar el kit Qt y una carpeta de build nueva (por ejemplo build-P06-Limpio).
+4. Compilar Ctrl+B. En Run Settings, seleccionar RiftFighters_Zuko06 y ejecutar Ctrl+R. La ventana debe decir Rift Fighters - P06.2 Limpio.
+5. Si aparece No executable specified, comprobar primero que la compilacion haya terminado bien y elegir el target de ejecucion indicado.
 
-CONTROLES
-A/D: retroceder/avanzar. W: saltar. S: agacharse.
-Q: mantener guardia. Clic izquierdo: golpe normal. Clic derecho: patada.
-E: Rojo. R: Azul. F: Hollow Purple (tambien boton en pantalla).
-T: probar caida. H: probar reaccion normal. ESC: selector de mapas.
+Este paquete contiene una raiz, 128 sprites de Gojo/Zuko, 13 panoramas y dos archivos de pruebas. Las partes A/B originales siguen en los ZIP anteriores; no se usan en esta version del juego. No contiene builds ni configuraciones antiguas.
 
-HABILIDADES
-Rojo y Azul: 4 frames de preparacion, proyectil e impacto simulado.
-Hollow Purple: 12 frames de preparacion y lanzamiento (2.37 s en total),
-3 sprites del proyectil, crecimiento, estela, resplandor y onda al llegar al
-limite del escenario. La camara acompana temporalmente su avance.
-No hay enemigos, dano, hitboxes ni barra de ultimate todavia. La ultimate
-se puede volver a usar cuando termina su proyectil; no consume energia.
+RIFT FIGHTERS — PROTOTIPO 06.2 LIMPIO
 
-ARQUITECTURA
-character.h/.cpp: clase abstracta Character, estados, movimiento, salto,
-gravedad, acciones comunes, reacciones y limites del escenario.
-gojoanimation.h/.cpp: GojoAnimation hereda Character, implementa habilidades
-y sus frames especificos. Las clases futuras pueden implementar special1,
-special2, ultimate, stepAbility y abilityFrame y sobreescribir frame si necesitan
-una secuencia distinta. La interfaz aun instancia solo a Gojo; el roster y
-el renderizador generico para otros personajes son una etapa futura.
-ability.h: AbilitySpec y Projectile, efectos Attract/Repel y una funcion de
-velocidad para futuros objetivos. Por ahora no se aplican a ningun enemigo.
-stage.h: catalogo de 13 escenarios, dimensiones y posicion de piso ajustable.
-gamewindow.h/.cpp: interfaz, selector, camara y renderizado de sprites.
-sprites.qrc: recursos PNG/JPG integrados en el ejecutable.
+Extraer en una carpeta nueva y abrir el CMakeLists.txt en Qt Creator (Qt 6/Qt 5, C++17). Compilar con Ctrl+B y ejecutar el target RiftFighters_Zuko06 con Ctrl+R. La ventana dice Rift Fighters - P06.2 Limpio.
 
-ARTE
-Todos los PNG de Gojo y los efectos tienen canal alfa. Se elimino el fondo
-negro de los sprites opacos, protegiendo los detalles oscuros del traje.
-No se cambiaron los JPG de mapas; ambos paneles se muestran en su totalidad
-al recorrer la arena, escalados a la misma altura sin estirar ni recortar.
-Los nombres luginicaA.jpg y lugunicaA.jpg corresponden a las partes A y B.
-El suelo se ajusta por mapa con groundFraction. Las uniones dependen del
-arte de origen; se conservan sin retocar. gojoInicio.png queda reservado
-para seleccion de personaje. No se incluyen copias antiguas ni .git ni build.
+JUGAR -> personaje -> mapa. Se mantienen los 13 mapas panoramicos.
+A/D movimiento, W salto, S agacharse, Q guardia, clic izquierdo golpe, clic derecho patada, E/R especiales, F ultimate, T caida, H reaccion. Con Zuko: V victoria, B derrota. Los botones de prueba tambien aparecen en pantalla. ESC vuelve a mapas.
 
-PRUEBAS OPCIONALES (sin Qt)
-cmake -S . -B build-logic -DRIFT_BUILD_GAME=OFF -DRIFT_BUILD_TESTS=ON
-cmake --build build-logic
-ctest --test-dir build-logic --output-on-failure
+Al entrar a la arena: poses de inicio y transicion a idle. Zuko usa sus dos poses de inicio; Gojo usa gojoInicio. Victoria y derrota de Zuko vuelven a idle tras 2.6 s para poder repetir pruebas. La ultimate usa 7 frames, DragonBeam con origen fijo en la boca del dragon durante el lanzamiento, extension de 0.55 s, explosion visual en el extremo y desvanecimiento. Todavia sin enemigos ni hitboxes. La explosion simula el contacto, no produce dano.
 
-Verificado con GCC C++17, CMake, CTest y sanitizadores ASan/UBSan.
-Validados recursos, nombres, dimensiones y limites de los 13 escenarios.
-La compilacion grafica Qt/MinGW no se pudo ejecutar aqui: falta el SDK Qt.
-El aspecto de las uniones y la altura del suelo se deben comprobar en Qt Creator.
+Se mantienen las clases Character, GojoAnimation y Zuko. Se reutilizan los estados comunes de reaccion, vuelo, caida, recuperacion, introduccion y resultado. No se implementan aun vida, dano, burn, recargas, stacks ni medidor ultimate.
+
+Pruebas sin Qt: cmake -S . -B build-test -DRIFT_BUILD_GAME=OFF -DRIFT_BUILD_TESTS=ON; cmake --build build-test; ctest --test-dir build-test --output-on-failure. Las pruebas son opcionales y no se compilan por defecto.

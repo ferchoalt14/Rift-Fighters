@@ -5,13 +5,11 @@ namespace {
 constexpr double prepDuration = 0.12;
 constexpr double landingDuration = 0.10;
 constexpr double crouchTransition = 0.11;
-constexpr double punchDuration = 0.43;
 constexpr double jumpVelocity = 600.0;
 constexpr double gravity = 1600.0;
-constexpr double walkSpeed = 235.0;
+constexpr double walkSpeed = 210.0;
 constexpr double backSpeed = 175.0;
-constexpr double walkIntro = 0.10;
-constexpr double walkFrameDuration = 0.115;
+constexpr double walkFrameDuration = 0.12;
 constexpr double backFrameDuration = 0.13;
 }
 
@@ -21,6 +19,13 @@ void Character::reset()
     elapsed = y = velocity = 0.0;
     x = startX;
     crouchHeld = leftHeld = rightHeld = guardHeld = false;
+}
+
+void Character::beginRound() { reset(); enter(Introducing); }
+
+void Character::testResult(bool won) {
+    const double oldX = x;
+    reset(); x = oldX; enter(won ? Celebrating : Defeated);
 }
 
 void Character::setArenaWidth(double width)
@@ -88,7 +93,7 @@ void Character::setGuard(bool down)
 
 void Character::testHit(bool launch)
 {
-    if (current == LaunchPrep || current == Knockback || current == Downed || current == Recovering) return;
+    if (current == Introducing || current == Celebrating || current == Defeated || current == LaunchPrep || current == Knockback || current == Downed || current == Recovering) return;
     y = velocity = 0.0;
     enter(launch ? LaunchPrep : HitReact);
 }
@@ -107,6 +112,12 @@ void Character::step(double dt)
     dt = std::clamp(dt, 0.0, 0.05);
     elapsed += dt;
     switch (current) {
+    case Introducing:
+        if (elapsed >= introDuration()) resumeGround();
+        break;
+    case Celebrating: case Defeated:
+        if (elapsed >= 2.6) resumeGround();
+        break;
     case Standing:
         resumeGround();
         break;
@@ -149,7 +160,7 @@ void Character::step(double dt)
         else if (elapsed >= crouchTransition) resumeGround();
         break;
     case Punching:
-        if (elapsed >= punchDuration) resumeGround();
+        if (elapsed >= punchDuration()) resumeGround();
         break;
     case GuardEnter:
         if (!guardHeld) enter(GuardExit);
@@ -163,7 +174,7 @@ void Character::step(double dt)
         else if (elapsed >= 0.12) resumeGround();
         break;
     case Kicking:
-        if (elapsed >= 0.62) resumeGround();
+        if (elapsed >= kickDuration()) resumeGround();
         break;
     case CastingSpecial1: case CastingSpecial2: case CastingUltimate:
         stepAbility(dt);
@@ -192,6 +203,8 @@ void Character::step(double dt)
 Character::Frame Character::frame() const
 {
     switch (current) {
+    case Introducing: return Intro1;
+    case Celebrating: case Defeated: return Idle;
     case JumpPrep: case Landing: case CrouchEnter: case CrouchExit:
         return Jump1;
     case Airborne:
@@ -200,9 +213,9 @@ Character::Frame Character::frame() const
     case Crouched:
         return Kneel;
     case Walking: {
-        if (elapsed < walkIntro) return BackingUp3;
-        constexpr Frame sequence[] = {Walk1, Walk2, Walk3, Walk4};
-        return sequence[static_cast<int>((elapsed - walkIntro) / walkFrameDuration) % 4];
+        // Walk1 es el paso intermedio: va antes de cada par de zancadas.
+        constexpr Frame sequence[] = {Walk1, Walk2, Walk3, Walk1, Walk4, Walk5};
+        return sequence[static_cast<int>(elapsed / walkFrameDuration) % 6];
     }
     case BackingUp: {
         constexpr Frame sequence[] = {BackingUp1, BackingUp2, BackingUp3, BackingUp4};

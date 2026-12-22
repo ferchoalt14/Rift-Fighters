@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(RiftFighters LANGUAGES CXX)
+project(RiftFighters_Zuko06 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -9,22 +9,24 @@ option(RIFT_BUILD_TESTS "Build standalone animation tests" OFF)
 if(RIFT_BUILD_GAME)
     find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
     find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
-    add_executable(RiftFighters WIN32
+    add_executable(RiftFighters_Zuko06 WIN32
         main.cpp
         gamewindow.h gamewindow.cpp
         character.h character.cpp
-        ability.h stage.h
+        ability.h stage.h combatdata.h zuko.h zuko.cpp
         gojoanimation.h gojoanimation.cpp
         sprites.qrc
     )
-    set_target_properties(RiftFighters PROPERTIES AUTORCC ON)
-    target_link_libraries(RiftFighters PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
+    set_target_properties(RiftFighters_Zuko06 PROPERTIES AUTORCC ON)
+    target_link_libraries(RiftFighters_Zuko06 PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
     include(GNUInstallDirs)
-    install(TARGETS RiftFighters RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(TARGETS RiftFighters_Zuko06 RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 
 if(RIFT_BUILD_TESTS)
     enable_testing()
-    add_executable(AnimationTest tests/animation_test.cpp character.cpp gojoanimation.cpp)
+    add_executable(AnimationTest tests/animation_test.cpp character.cpp gojoanimation.cpp zuko.cpp)
     add_test(NAME AnimationTest COMMAND AnimationTest)
+    add_executable(ZukoTest tests/zuko_test.cpp character.cpp zuko.cpp)
+    add_test(NAME ZukoTest COMMAND ZukoTest)
 endif()
