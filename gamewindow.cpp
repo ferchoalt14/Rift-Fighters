@@ -13,6 +13,8 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QButtonGroup>
+#include <QComboBox>
+#include <QVariant>
 #include <QFontMetrics>
 #include <QRadialGradient>
 #include <QLabel>
@@ -29,11 +31,13 @@ constexpr int sceneHeight = 540;
 constexpr double spriteScale = 0.23;
 constexpr double sourceAnchorX = 590.0;
 constexpr double kneelScale = 0.83;
-const QRectF fallButton(735, 58, 195, 32);
-const QRectF hitButton(735, 96, 195, 32);
-const QRectF ultimateButton(735, 134, 195, 32);
-const QRectF winButton(735, 172, 195, 32);
-const QRectF loseButton(735, 210, 195, 32);
+const QRectF simButtons[]{QRectF(18,457,145,23),QRectF(168,457,145,23),QRectF(318,457,145,23),QRectF(468,457,145,23),QRectF(618,457,159,23),QRectF(782,457,160,23)};
+const QRectF fallButton(18, 510, 137, 22);
+const QRectF hitButton(160, 510, 137, 22);
+const QRectF ultimateButton(302, 510, 157, 22);
+const QRectF winButton(464, 510, 137, 22);
+const QRectF loseButton(606, 510, 137, 22);
+const QRectF restartButton(748, 510, 194, 22);
 
 void setPainterFont(QPainter &p, int pixels, bool bold = false)
 {
@@ -90,6 +94,8 @@ Arena::Arena(QWidget *parent) : QWidget(parent)
     setAttribute(Qt::WA_OpaquePaintEvent);
     loadSprites();
     loadZukoSprites();
+    loadRemSprites();
+    loadHud();
     timer.setTimerType(Qt::PreciseTimer);
     timer.setInterval(16);
     connect(&timer, &QTimer::timeout, this, [this] { tick(); });
@@ -184,6 +190,23 @@ void Arena::loadSprites()
             intro.image = QPixmap::fromImage(image.copy(intro.bounds.adjusted(-4,-4,4,4).intersected(image.rect())));
         } else sprites[Character::Intro1] = sprites[Character::Idle];
     }
+    // Victoria y derrota: mismo lienzo por grupo, pies fijos para que no brinque.
+    struct Result { Character::Frame frame; const char *file; double anchor, scale; int foot; };
+    const Result results[] = {
+        {Character::Win1,"gojoWin1.png",575,.229,1280}, {Character::Win2,"gojoWin2.png",575,.229,1280},
+        {Character::Win3,"gojoWin3.png",575,.229,1280}, {Character::Lose1,"gojoLose1.png",480,.226,1358},
+        {Character::Lose2,"gojoLose2.png",480,.226,1358}, {Character::Lose3,"gojoLose3.png",480,.226,1358},
+        {Character::Lose4,"gojoLose4.png",480,.226,1358}, {Character::Lose5,"gojoLose5.png",480,.226,1358}};
+    for (const auto &r : results) {
+        QImage image(QStringLiteral(":/sprites/Gojo/") + QString::fromLatin1(r.file));
+        if (image.isNull()) { qWarning() << "Missing sprite" << r.file; sprites[r.frame] = sprites[Character::Idle]; continue; }
+        image = image.convertToFormat(QImage::Format_ARGB32);
+        Sprite &s = sprites[r.frame];
+        s.bounds = solidBounds(image);
+        s.image = QPixmap::fromImage(image.copy(s.bounds.adjusted(-4,-4,4,4).intersected(image.rect())));
+        s.bounds.setBottom(r.foot);
+        s.anchorX = r.anchor; s.scale = r.scale;
+    }
     auto loadEffect = [](const QString &name) {
         QImage image(QStringLiteral(":/sprites/Gojo/") + name);
         if (image.isNull()) { qWarning() << "Missing effect" << name; return QPixmap(); }
@@ -203,28 +226,28 @@ void Arena::loadZukoSprites()
     struct Entry { Character::Frame frame; const char *file; double anchor; double scale; int foot; };
     const Entry entries[] = {
         {Character::Idle,"zukoIdle.png",590,.258,1216},
-        {Character::Jump1,"zukoCrouchJump.png",540,.258,1197},
+        {Character::Jump1,"zukoCrouchJump.png",540,0.226,1197},
         {Character::Jump2,"zukoJump2.png",535,.242,1243},
         {Character::Jump3,"zukoJump3.png",535,.242,1001},
         {Character::Jump4,"zukoJump4.png",535,.242,1283},
-        {Character::Jump5,"zukoJump5.png",570,.258,1171},
-        {Character::Kneel,"zukojCrouchJump2.png",540,.258,1166},
-        {Character::Walk1,"zukoWalk1.png",580,.258,1199},
-        {Character::Walk2,"zukoWalk2.png",565,.258,1157},
-        {Character::Walk3,"zukoWalk3.png",515,.242,1289},
-        {Character::BackingUp1,"zukoBackingUp1.png",560,.258,1171},
-        {Character::BackingUp2,"zukoBackingUp2.png",545,.258,1173},
-        {Character::BackingUp3,"zukoBackingUp3.png",500,.258,1153},
-        {Character::BackingUp4,"zukoBackingUp4.png",505,.258,1167},
+        {Character::Jump5,"zukoJump5.png",570,0.236,1171},
+        {Character::Kneel,"zukojCrouchJump2.png",540,0.226,1166},
+        {Character::Walk1,"zukoWalk1.png",580,0.246,1199},
+        {Character::Walk2,"zukoWalk2.png",565,0.246,1157},
+        {Character::Walk3,"zukoWalk3.png",515,0.232,1289},
+        {Character::BackingUp1,"zukoBackingUp1.png",560,0.236,1171},
+        {Character::BackingUp2,"zukoBackingUp2.png",545,0.236,1173},
+        {Character::BackingUp3,"zukoBackingUp3.png",500,0.232,1153},
+        {Character::BackingUp4,"zukoBackingUp4.png",505,0.238,1167},
         {Character::BackingUp5,"zukoBackingUp5.png",580,.258,1189},
-        {Character::Punch1,"zukoFists1.png",585,.258,1209},
-        {Character::Punch2,"zukoFists2.png",500,.258,1172},
-        {Character::Punch3,"zukoFists3.png",560,.258,1200},
-        {Character::Punch4,"zukoFists4.png",520,.258,1188},
+        {Character::Punch1,"zukoFists1.png",585,0.244,1209},
+        {Character::Punch2,"zukoFists2.png",500,0.242,1172},
+        {Character::Punch3,"zukoFists3.png",560,0.242,1200},
+        {Character::Punch4,"zukoFists4.png",520,0.242,1188},
         {Character::Punch5,"ZukoFists5.png",550,.258,1190},
         {Character::Punch6,"zukoFists6.png",565,.248,1238},
-        {Character::Guard1,"zukoFists1.png",585,.258,1209},
-        {Character::Guard2,"zukoFists1.png",585,.258,1209},
+        {Character::Guard1,"zukoFists1.png",585,0.244,1209},
+        {Character::Guard2,"zukoFists1.png",585,0.244,1209},
         {Character::Kick1,"zukoKick1.png",500,.242,1285},
         {Character::Kick2,"zukoKick2.png",495,.242,1295},
         {Character::Kick3,"zukoKick3.png",420,.242,1309},
@@ -232,16 +255,16 @@ void Arena::loadZukoSprites()
         {Character::Kick5,"zukoKick5.png",475,.242,1290},
         {Character::Kick6,"zukoKick6.png",525,.242,1306},
         {Character::Kick7,"zukoKick7.png",525,.242,1290},
-        {Character::Special1Frame1,"zukoFireBall1.png",550,.258,1188},
-        {Character::Special1Frame2,"zukoFireBall2.png",405,.258,1167},
+        {Character::Special1Frame1,"zukoFireBall1.png",550,0.244,1188},
+        {Character::Special1Frame2,"zukoFireBall2.png",405,0.244,1167},
         {Character::Special1Frame3,"zukoFireBall3.png",390,.258,1175},
-        {Character::Special2Frame1,"zukoFireWall1.png",450,.258,1192},
-        {Character::Special2Frame2,"zukoFireWall2.png",450,.258,1178},
-        {Character::Special2Frame3,"zukoFireWall3.png",405,.258,1201},
-        {Character::Intro1,"zukoInicio.png",740,.258,949},
-        {Character::Intro2,"zukoInicio2.png",710,.30,966},
-        {Character::Hitted1,"zukoHitted1.png",530,.24,1355},
-        {Character::Hitted2,"zukoHitted2.png",490,.24,1318},
+        {Character::Special2Frame1,"zukoFireWall1.png",450,0.234,1192},
+        {Character::Special2Frame2,"zukoFireWall2.png",450,0.234,1178},
+        {Character::Special2Frame3,"zukoFireWall3.png",405,0.234,1201},
+        {Character::Intro1,"zukoInicio.png",740,0.24,949},
+        {Character::Intro2,"zukoInicio2.png",710,0.28,966},
+        {Character::Hitted1,"zukoHitted1.png",530,0.23,1355},
+        {Character::Hitted2,"zukoHitted2.png",490,0.232,1318},
         {Character::HardHit,"zukoHittedHard1.png",525,.24,1318},
         {Character::Air1,"zukoAir.png",850,.24,845},
         {Character::Air2,"zukoAir2.png",830,.24,802},
@@ -290,6 +313,38 @@ void Arena::loadZukoSprites()
     fireWallSprite = effect("fireWall.png");
     dragonBreathSprite = effect("dragonBreath.png");
     fireUltiImpactSprite = effect("FireUltiImpact.png");
+}
+
+void Arena::loadRemSprites()
+{
+    struct Entry { Character::Frame frame; const char *file; double anchor; };
+    const Entry entries[]{
+        {Character::Idle,"remIdle.png",450},
+        {Character::Walk1,"remWalk1.png",450},{Character::Walk2,"remWalk2.png",450},{Character::Walk3,"remWalk3.png",450},
+        {Character::Walk4,"remWalk4.png",450},{Character::Walk5,"remWalk5.png",450},{Character::Walk6,"remWalk6.png",450},
+        {Character::BackingUp1,"remBackingUp1.png",450},{Character::BackingUp2,"remBackingup2.png",450},{Character::BackingUp3,"remBackingUp3.png",450},
+        {Character::BackingUp4,"remBackingup4.png",450},{Character::BackingUp5,"remBackingup5.png",450},{Character::BackingUp6,"remBackingup6.png",450},
+        {Character::Jump1,"remJump1.png",450},{Character::Jump2,"remJump2.png",450},{Character::Jump3,"remJump3.png",450},
+        {Character::Jump4,"remJump4.png",450},{Character::Jump5,"remJump5.png",450},{Character::Jump6,"remJump6.png",450},{Character::Jump7,"remJump7.png",450}
+    };
+    for(const auto &e : entries) {
+        QImage img(QStringLiteral(":/sprites/rem/")+QString::fromLatin1(e.file));
+        if(img.isNull()) { qWarning()<<"Missing Rem sprite"<<e.file; continue; }
+        img=img.convertToFormat(QImage::Format_ARGB32);
+        auto &a=remSprites[e.frame]; a.bounds=solidBounds(img);
+        a.image=QPixmap::fromImage(img.copy(a.bounds.adjusted(-4,-4,4,4).intersected(img.rect())));
+        a.scale=.245; a.anchorX=e.anchor;
+    }
+    for(auto &a:remSprites) if(a.image.isNull()) a=remSprites[Character::Idle];
+}
+void Arena::loadHud()
+{
+    hud[0].health.load(QStringLiteral(":/sprites/Gojo/"),"gojoHealthFrame.png","gojoEmptyHealthBar.png","gojoFullHealthBar.png");
+    hud[0].ultimate.load(QStringLiteral(":/sprites/Gojo/"),"gojoUltimateFrame.png","gojoEmptyUltimateBar.png","gojoFullUltimateBar.png");
+    hud[1].health.load(QStringLiteral(":/sprites/Zuko/"),"zukoHealthFrame.png","zukoEmptyHealthBar.png","zukoFullHealthBar.png");
+    hud[1].ultimate.load(QStringLiteral(":/sprites/Zuko/"),"zukoUltimateFrame.png","zukoUltimateEmpty.png","zukoUltimateFull.png");
+    hud[2].health.load(QStringLiteral(":/sprites/rem/"),"remHealthFrame.png","remHealthBarEmpty.png","remHealthBarFull.png");
+    hud[2].ultimate.load(QStringLiteral(":/sprites/rem/"),"remUltimateFrame.png","remUltimateBarEmpty.png","remUltimateBarFull.png");
 }
 
 void Arena::drawZukoEffects(QPainter &p)
@@ -346,19 +401,22 @@ void Arena::drawZukoEffects(QPainter &p)
     p.restore();
 }
 
-void Arena::start(int stageIndex, bool useZuko)
+void Arena::start(int stageIndex, FighterId selected, FighterId opponent)
 {
-    isZuko = useZuko;
-    player = isZuko ? static_cast<Character *>(&zuko) : static_cast<Character *>(&gojo);
+    activeStage = stageIndex;
+    selectedId=selected; opponentId=opponent;
+    isZuko = selected==FighterId::Zuko;
     stage = &stages.at(static_cast<std::size_t>(stageIndex));
     stageImage.load(QStringLiteral(":/scenarios/") + QString::fromLatin1(stage->image));
     if (stageImage.isNull()) qWarning() << "Falta el mapa:" << stage->image;
     worldWidth = stage->worldWidth(sceneHeight);
     floorY = sceneHeight * stage->groundFraction;
-    player->setArenaWidth(worldWidth);
-    player->beginRound();
+    combat.start(gojo,zuko,rem,selectedId,opponentId,worldWidth);
+    player=&combat.player();
+    playerMeters.reset(1,0); rivalMeters.reset(1,0);
     leftHeld = rightHeld = false;
-    cameraX = player->cameraTarget();
+    cameraZoom = 1.0;
+    cameraX = std::clamp(worldWidth/2.0-sceneWidth/2.0,0.0,worldWidth-sceneWidth);
     clock.start();
     timer.start();
     setFocus(Qt::OtherFocusReason);
@@ -368,7 +426,7 @@ void Arena::start(int stageIndex, bool useZuko)
 void Arena::stop()
 {
     timer.stop();
-    player->reset();
+    gojo.reset(); zuko.reset(); rem.reset();
     leftHeld = rightHeld = false;
     cameraX = 0.0;
 }
@@ -376,26 +434,22 @@ void Arena::stop()
 void Arena::tick()
 {
     const double dt = std::clamp(clock.restart() / 1000.0, 0.0, 0.05);
-    player->step(dt);
-    double target = player->cameraTarget();
-    if (!isZuko) {
-    if (gojo.redState() != GojoAnimation::RedInactive)
-        target = std::clamp(std::max(target, gojo.redX() - 780.0), 0.0, worldWidth - sceneWidth);
-    const auto &blue = gojo.blueProjectile();
-    const auto &purple = gojo.purpleProjectile();
-    if (blue.phase != ProjectilePhase::Inactive)
-        target = std::max(target, blue.x - 780.0);
-    // Temporarily track the ultimate when it leaves the player view, then return.
-    if (purple.phase != ProjectilePhase::Inactive)
-        target = std::max(target, purple.x - 680.0);
-    } else {
-        if (zuko.fireball().phase != ProjectilePhase::Inactive) target = std::max(target, zuko.fireball().x - 780.0);
-        if (zuko.dragonBeam().active) target = std::max(target,zuko.dragonBeam().origin+zuko.dragonBeam().length()-830.0);
-    }
-    target = std::clamp(target, 0.0, worldWidth - sceneWidth);
-    cameraX += (target - cameraX) * (1.0 - std::exp(-10.0 * dt));
-    if (std::abs(target - cameraX) < 0.15) cameraX = target;
-    cameraX = std::clamp(cameraX, 0.0, worldWidth - sceneWidth);
+    combat.step(dt);
+    const auto &ps=combat.playerStats(), &rs=combat.rivalStats();
+    playerMeters.step(ps.health/ps.maxHealth,ps.ultimateEnergy/ps.maxUltimateEnergy,dt);
+    rivalMeters.step(rs.health/rs.maxHealth,rs.ultimateEnergy/rs.maxUltimateEnergy,dt);
+    const double left = player->position(), right = combat.rival().position();
+    const double desiredWidth = std::clamp(right-left+360.0,double(sceneWidth),worldWidth);
+    const double desiredZoom = sceneWidth/desiredWidth;
+    // Zoom out immediately when needed, zoom in smoothly after knockback.
+    cameraZoom = std::min(desiredZoom,cameraZoom+(desiredZoom-cameraZoom)*(1-std::exp(-6*dt)));
+    const double viewWidth = sceneWidth/cameraZoom;
+    const double target = std::clamp((left+right-viewWidth)/2.0,0.0,std::max(0.0,worldWidth-viewWidth));
+    cameraX += (target-cameraX)*(1-std::exp(-12*dt));
+    // Keep both body centers visible, even during a long launch.
+    const double lower = std::max(0.0,right+80.0-viewWidth);
+    const double upper = std::min(std::max(0.0,worldWidth-viewWidth),left-80.0);
+    cameraX = lower<=upper ? std::clamp(cameraX,lower,upper) : target;
     update();
 }
 
@@ -506,40 +560,25 @@ void Arena::drawPurple(QPainter &p)
     p.restore();
 }
 
-void Arena::paintEvent(QPaintEvent *)
+void Arena::drawFighter(QPainter &p, const Character &fighter, FighterId id, bool mirrored)
 {
-    QPainter p(this);
-    p.fillRect(rect(), QColor("#080a13"));
-    const double scale = std::min(width() / double(sceneWidth), height() / double(sceneHeight));
-    p.translate((width() - sceneWidth * scale) / 2.0, (height() - sceneHeight * scale) / 2.0);
-    p.scale(scale, scale);
-    p.setClipRect(0, 0, sceneWidth, sceneHeight);
-    p.setRenderHint(QPainter::Antialiasing);
-    p.save();
-    p.translate(-cameraX, 0);
-    const double playerX = player->position();
-    p.fillRect(QRectF(0,0,worldWidth,sceneHeight), QColor("#171723"));
-    if (!stageImage.isNull()) p.drawPixmap(QRectF(0,0,worldWidth,sceneHeight),stageImage,QRectF(stageImage.rect()));
-    // Only the camera viewport is clipped, not the map assets.
-    if (player->state() == GojoAnimation::CastingUltimate)
-        p.fillRect(QRectF(cameraX,0,sceneWidth,sceneHeight), isZuko ? QColor(68,20,3,42) : QColor(30,5,50,42));
-
-    const double shadowScale = 1.0 - player->height() / 420.0;
+    const double playerX = fighter.position();
+    const double shadowScale = 1.0 - fighter.height() / 420.0;
     p.setPen(Qt::NoPen);
     p.setBrush(QColor(0, 0, 0, 100));
     p.drawEllipse(QPointF(playerX, floorY + 2), 66 * shadowScale, 9 * shadowScale);
 
-    const Sprite &sprite = (isZuko ? zukoSprites : sprites)[player->frame()];
+    const Sprite &sprite = (id==FighterId::Rem ? remSprites : id==FighterId::Zuko ? zukoSprites : sprites)[fighter.frame()];
     if (!sprite.image.isNull()) {
         const int cropLeft = std::max(0, sprite.bounds.left()-4);
         const int cropTop = std::max(0, sprite.bounds.top()-4);
         const double x = playerX + (cropLeft - sprite.anchorX) * sprite.scale;
-        const double y = floorY - player->height() + (cropTop - sprite.bounds.bottom() - 1) * sprite.scale;
+        const double y = floorY - fighter.height() + (cropTop - sprite.bounds.bottom() - 1) * sprite.scale;
         QRectF target(x, y, sprite.image.width()*sprite.scale, sprite.image.height()*sprite.scale);
         p.setRenderHint(QPainter::SmoothPixmapTransform, true);
         p.save();
         // Frame 4 contains a baked beam. Keep the dragon/body, reveal the separate beam progressively.
-        if (isZuko && player->state()==Character::CastingUltimate && player->frame()==Character::Ultimate4) {
+        if (id==FighterId::Zuko && !mirrored && fighter.state()==Character::CastingUltimate && fighter.frame()==Character::Ultimate4) {
             QPainterPath keep;
             keep.setFillRule(Qt::WindingFill);
             const double mouthX = zuko.dragonBeam().active ? zuko.dragonBeam().origin : playerX+70.0;
@@ -548,6 +587,7 @@ void Arena::paintEvent(QPaintEvent *)
             keep.addRect(QRectF(mouthX,floorY-101.0,std::max(0.0,worldWidth-mouthX),sceneHeight-floorY+101.0));
             p.setClipPath(keep,Qt::IntersectClip);
         }
+        if (mirrored) { p.translate(2*playerX,0); p.scale(-1,1); }
         p.drawPixmap(target, sprite.image, QRectF(sprite.image.rect()));
         p.restore();
     } else {
@@ -555,59 +595,93 @@ void Arena::paintEvent(QPaintEvent *)
         p.drawText(QRectF(playerX-140, 250, 280, 40), Qt::AlignCenter, QStringLiteral("Sprite no disponible"));
     }
 
+}
+
+void Arena::drawHealth(QPainter &p)
+{
+    auto draw=[&](FighterId id,const CombatStats &stats,const MeterDisplay &shown,bool right) {
+        const auto &art=hud[static_cast<int>(id)];
+        const QRectF health(right?543:7,0,410,410.0/3.0);
+        const QRectF ultimate(right?703:7,132,250,250.0/3.0);
+        art.health.draw(p,health,shown.health,right);
+        art.ultimate.draw(p,ultimate,shown.ultimate,right,stats.ultimateEnergy>=stats.maxUltimateEnergy);
+        setPainterFont(p,11,true); p.setPen(QColor("#ffffff"));
+        p.drawText(QRectF(health.x(),120,health.width(),16),right?Qt::AlignRight:Qt::AlignLeft,
+            QStringLiteral("%1 / %2 HP").arg(int(stats.health)).arg(int(stats.maxHealth)));
+        p.drawText(QRectF(ultimate.x(),216,ultimate.width(),15),right?Qt::AlignRight:Qt::AlignLeft,
+            QStringLiteral("%1% ULT").arg(int(100*stats.ultimateEnergy/stats.maxUltimateEnergy)));
+    };
+    draw(selectedId,combat.playerStats(),playerMeters,false);
+    draw(opponentId,combat.rivalStats(),rivalMeters,true);
+    setPainterFont(p,18,true); p.setPen(QColor("#f5efff"));
+    p.drawText(QRectF(430,22,100,30),Qt::AlignCenter,QStringLiteral("VS"));
+}
+
+void Arena::paintEvent(QPaintEvent *)
+{
+    QPainter p(this);
+    p.fillRect(rect(), QColor("#080a13"));
+    if (!combat.ready()) return;
+    const double scale = std::min(width() / double(sceneWidth), height() / double(sceneHeight));
+    p.translate((width() - sceneWidth * scale) / 2.0, (height() - sceneHeight * scale) / 2.0);
+    p.scale(scale, scale);
+    p.setClipRect(0, 0, sceneWidth, sceneHeight);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.save();
+    p.translate(0,(sceneHeight-sceneHeight*cameraZoom)/2.0);
+    p.scale(cameraZoom,cameraZoom);
+    p.translate(-cameraX, 0);
+    p.fillRect(QRectF(0,0,worldWidth,sceneHeight), QColor("#171723"));
+    if (!stageImage.isNull()) p.drawPixmap(QRectF(0,0,worldWidth,sceneHeight),stageImage,QRectF(stageImage.rect()));
+    // Only the camera viewport is clipped, not the map assets.
+    if (player->state() == GojoAnimation::CastingUltimate)
+        p.fillRect(QRectF(cameraX,0,sceneWidth/cameraZoom,sceneHeight), isZuko ? QColor(68,20,3,42) : QColor(30,5,50,42));
+
+    drawFighter(p,*player,selectedId,false);
+    drawFighter(p,combat.rival(),opponentId,true);
+    if (combat.damageFlash()>0) {
+        p.setPen(QColor(255,220,130,int(255*std::min(1.0,combat.damageFlash()*4))));
+        setPainterFont(p,25,true);
+        p.drawText(QRectF(combat.rival().position()-90,floorY-combat.rival().height()-340,180,36),Qt::AlignCenter,
+                   QStringLiteral("-%1").arg(int(combat.lastDamage())));
+    }
+
     if (isZuko) drawZukoEffects(p);
-    else { drawRed(p); drawBlue(p); drawPurple(p); }
+    else if (!isRem()) { drawRed(p); drawBlue(p); drawPurple(p); }
     p.restore();
-    p.setPen(Qt::NoPen);
-    p.setBrush(QColor(7,9,18,180));
-    p.drawRoundedRect(QRectF(15,10,930,38),5,5);
-    p.setPen(QColor("#dcd8f7"));
-    setPainterFont(p, 15, true);
-    p.drawText(QRectF(30, 11, 320, 36), Qt::AlignVCenter, QString::fromUtf8(player->name()).toUpper() + QStringLiteral("  /  ") + QString::fromUtf8(stage->name));
-    p.setPen(QColor("#a59bc9"));
-    setPainterFont(p, 13);
-    p.drawText(QRectF(600, 11, 330, 36), Qt::AlignRight | Qt::AlignVCenter, QStringLiteral("RIFT FIGHTERS  /  PROTOTIPO 06.2"));
-    p.setPen(Qt::NoPen);
-    p.setBrush(QColor(7, 9, 18, 180));
-    p.drawRoundedRect(QRectF(15, 492, 930, 43), 5, 5);
-    p.setPen(QColor("#dedcf2"));
-    setPainterFont(p, 12);
-    p.drawText(QRectF(20, 493, 920, 20), Qt::AlignCenter,
-        isZuko ? QStringLiteral("A Retroceder   D Caminar   W Saltar   S Agacharse   Q Guardia   E Bola de fuego   R Muro de fuego   F Dragon") : QStringLiteral("A  Retroceder    D  Caminar    W  Saltar    S  Agacharse    Q  Guardia    E  Rojo    R  Azul    F  Hollow Purple"));
-    p.drawText(QRectF(20, 513, 920, 20), Qt::AlignCenter,
-        isZuko ? QStringLiteral("CLICK IZQ. Golpe    CLICK DER. Patada    T Caida    H Reaccion    V Victoria    B Derrota    ESC Mapas") : QStringLiteral("CLICK IZQ.  Golpe    CLICK DER.  Patada    T  Caida    H  Reaccion    ESC  Mapas"));
-    {
-    p.setBrush(QColor("#2c2442"));
-    p.setPen(QPen(QColor("#8271c6"), 1));
-    p.drawRoundedRect(fallButton, 5, 5);
-    p.drawRoundedRect(hitButton, 5, 5);
-    p.drawRoundedRect(ultimateButton, 5, 5);
-    p.setPen(QColor("#f3efff"));
-    setPainterFont(p, 13, true);
-    p.drawText(fallButton, Qt::AlignCenter, QStringLiteral("PROBAR CAIDA [T]"));
-    p.drawText(hitButton, Qt::AlignCenter, QStringLiteral("PROBAR REACCION [H]"));
-    p.drawText(ultimateButton, Qt::AlignCenter, isZuko ? QStringLiteral("DRAGON [F]") : QStringLiteral("HOLLOW PURPLE [F]"));
-    if (isZuko) {
-        p.setBrush(QColor("#2c2442")); p.setPen(QPen(QColor("#8271c6"),1));
-        p.drawRoundedRect(winButton,5,5); p.drawRoundedRect(loseButton,5,5);
-        p.setPen(QColor("#f3efff"));
-        p.drawText(winButton,Qt::AlignCenter,QStringLiteral("PROBAR VICTORIA [V]"));
-        p.drawText(loseButton,Qt::AlignCenter,QStringLiteral("PROBAR DERROTA [B]"));
+    drawHealth(p);
+    p.setPen(QColor("#dcd8f7")); setPainterFont(p,11,true);
+    p.drawText(QRectF(300,73,360,18),Qt::AlignCenter,QString::fromUtf8(stage->name)+QStringLiteral("  /  ENTRENAMIENTO"));
+    if (combat.resultsShown()) {
+        p.setPen(Qt::NoPen); p.setBrush(QColor(12,9,25,205)); p.drawRoundedRect(QRectF(245,195,470,93),6,6);
+        p.setPen(QColor("#f1da9b")); setPainterFont(p,32,true);
+        p.drawText(QRectF(250,201,460,47),Qt::AlignCenter,QStringLiteral("VICTORIA"));
+        setPainterFont(p,14); p.setPen(Qt::white);
+        p.drawText(QRectF(250,250,460,25),Qt::AlignCenter,QStringLiteral("N / REINICIAR RONDA"));
     }
+    p.setPen(Qt::NoPen); p.setBrush(QColor(7,9,18,200)); p.drawRoundedRect(QRectF(12,484,936,52),5,5);
+    p.setPen(QColor("#dedcf2")); setPainterFont(p,11);
+    p.drawText(QRectF(20,485,920,21),Qt::AlignCenter,
+        isRem() ? QStringLiteral("A/D Mover  W Saltar  ESC Mapas  |  Rem: acciones en desarrollo") : isZuko ? QStringLiteral("A/D Mover  W Saltar  S Agachar  Q Guardia  Click izq/der Golpes  E Bola  R Muro  F Dragon  ESC Mapas") : QStringLiteral("A/D Mover  W Saltar  S Agachar  Q Guardia  Click izq/der Golpes  E Rojo  R Azul  F Morado  ESC Mapas"));
+    const QRectF controls[]{fallButton,hitButton,ultimateButton,winButton,loseButton,restartButton};
+    const QString labels[]{QStringLiteral("CAIDA [T]"),QStringLiteral("REACCION [H]"),isRem()?QStringLiteral("ULT PENDIENTE"):isZuko?QStringLiteral("DRAGON [F]"):QStringLiteral("MORADO [F]"),QStringLiteral("VICTORIA [V]"),QStringLiteral("DERROTA [B]"),QStringLiteral("REINICIAR [N]")};
+    const QString simLabels[]{QStringLiteral("P1 HP -100"),QStringLiteral("P1 HP +100"),QStringLiteral("P1 ULT -25"),QStringLiteral("P1 ULT +25"),QStringLiteral("RIVAL ULT -25"),QStringLiteral("RIVAL ULT +25")};
+    for(int i=0;i<6;++i) {
+        p.setBrush(QColor("#29233d")); p.setPen(QPen(QColor("#7664ac"),1)); p.drawRoundedRect(simButtons[i],3,3);
+        p.setPen(QColor("#f3efff")); setPainterFont(p,10,true); p.drawText(simButtons[i],Qt::AlignCenter,simLabels[i]);
     }
-    // Fixed HUD: miniature indicator of the visible part of the arena.
-    p.setPen(Qt::NoPen);
-    p.setBrush(QColor("#36334e"));
-    p.drawRoundedRect(QRectF(390, 24, 180, 8), 4, 4);
-    p.setBrush(QColor("#8170c6"));
-    p.drawRoundedRect(QRectF(390 + cameraX/worldWidth*180, 24, sceneWidth/worldWidth*180, 8), 4, 4);
-    p.setBrush(QColor("#f3efff"));
-    p.drawEllipse(QPointF(390 + playerX/worldWidth*180, 28), 3, 3);
+    for(int i=0;i<6;++i) {
+        p.setBrush(QColor(isRem() && i<5 ? "#181723" : "#29233d")); p.setPen(QPen(QColor("#7664ac"),1)); p.drawRoundedRect(controls[i],3,3);
+        p.setPen(QColor("#f3efff")); setPainterFont(p,10,true); p.drawText(controls[i],Qt::AlignCenter,labels[i]);
+    }
 }
 
 void Arena::keyPressEvent(QKeyEvent *event)
 {
     const int key = event->key();
+    if (key==Qt::Key_N && !event->isAutoRepeat()) { start(activeStage,selectedId,opponentId); event->accept(); return; }
+    if (!combat.ready() || combat.ended() || combat.introducing()) { QWidget::keyPressEvent(event); return; }
+    if (isRem() && key!=Qt::Key_A && key!=Qt::Key_D && key!=Qt::Key_W) { event->accept(); return; }
     if (key == Qt::Key_Q || key == Qt::Key_E || key == Qt::Key_R || key == Qt::Key_F || key == Qt::Key_T || key == Qt::Key_H || key == Qt::Key_V || key == Qt::Key_B) {
         if (!event->isAutoRepeat()) {
             if (key == Qt::Key_Q) player->setGuard(true);
@@ -615,7 +689,7 @@ void Arena::keyPressEvent(QKeyEvent *event)
             else if (key == Qt::Key_R) player->special2();
             else if (key == Qt::Key_F) player->ultimate();
             else if (key == Qt::Key_T || key == Qt::Key_H) player->testHit(key == Qt::Key_T);
-            else if (isZuko) player->testResult(key == Qt::Key_V);
+            else player->testResult(key == Qt::Key_V);
             update();
         }
         event->accept();
@@ -672,13 +746,22 @@ void Arena::mousePressEvent(QMouseEvent *event)
 #endif
             const QPointF local((point.x() - (width()-sceneWidth*scale)/2.0)/scale,
                                 (point.y() - (height()-sceneHeight*scale)/2.0)/scale);
+            if (restartButton.contains(local)) { start(activeStage,selectedId,opponentId); event->accept(); return; }
+            if (combat.ready()) {
+                for(int i=0;i<6;++i) if(simButtons[i].contains(local)) {
+                    if(i<2) combat.simulateHealth(i==0?-100:100);
+                    else combat.simulateUltimate(i>=4,i%2==0?-25:25);
+                    update(); event->accept(); return;
+                }
+            }
+            if (!combat.ready() || combat.ended() || combat.introducing() || isRem()) { event->accept(); return; }
             if (fallButton.contains(local)) player->testHit(true);
             else if (hitButton.contains(local)) player->testHit(false);
             else if (ultimateButton.contains(local)) player->ultimate();
-            else if (isZuko && winButton.contains(local)) player->testResult(true);
-            else if (isZuko && loseButton.contains(local)) player->testResult(false);
+            else if (winButton.contains(local)) player->testResult(true);
+            else if (loseButton.contains(local)) player->testResult(false);
             else player->punch();
-        } else player->kick();
+        } else if (combat.ready() && !combat.ended() && !combat.introducing() && !isRem()) player->kick();
         update();
         event->accept();
         return;
@@ -697,7 +780,7 @@ void Arena::focusOutEvent(QFocusEvent *event)
 
 GameWindow::GameWindow(QWidget *parent) : QWidget(parent)
 {
-    setWindowTitle(QStringLiteral("Rift Fighters - P06.2 Limpio"));
+    setWindowTitle(QStringLiteral("Rift Fighters - P08 HUD y Rem"));
     setMinimumSize(640, 360);
     pages = new QStackedWidget(this);
     auto *root = new QVBoxLayout(this);
@@ -712,7 +795,7 @@ GameWindow::GameWindow(QWidget *parent) : QWidget(parent)
     title->setAlignment(Qt::AlignCenter);
     title->setStyleSheet("color: #f3efff; font-size: 48px; font-weight: 900;");
     layout->addWidget(title);
-    auto *sub = new QLabel(QStringLiteral("PROTOTIPO 06.2 / LIMPIO"), menuPage);
+    auto *sub = new QLabel(QStringLiteral("PROTOTIPO 08 / HUD Y REM"), menuPage);
     sub->setAlignment(Qt::AlignCenter);
     sub->setStyleSheet("color: #ab9ddd; font-size: 14px; font-weight: 600;");
     layout->addWidget(sub);
@@ -731,13 +814,13 @@ GameWindow::GameWindow(QWidget *parent) : QWidget(parent)
     characterTitle->setAlignment(Qt::AlignCenter);
     characterTitle->setStyleSheet("color:#f3efff;font-size:28px;font-weight:bold;");
     characterLayout->addWidget(characterTitle);
-    for (int i=0; i<2; ++i) {
-        auto *button = new QPushButton(i == 0 ? QStringLiteral("SATORU GOJO") : QStringLiteral("ZUKO"), characterSelector);
+    for (int i=0; i<3; ++i) {
+        auto *button = new QPushButton(i == 0 ? QStringLiteral("SATORU GOJO") : i==1 ? QStringLiteral("ZUKO") : QStringLiteral("REM"), characterSelector);
         button->setFixedSize(250,56);
         button->setStyleSheet("QPushButton{background:#27223e;color:white;border:1px solid #7966b4;border-radius:5px;font-size:20px;} QPushButton:hover,QPushButton:focus{background:#6852b5;}");
         characterLayout->addWidget(button,0,Qt::AlignHCenter);
         connect(button,&QPushButton::clicked,this,[this,i] {
-            chooseCharacter(i == 1);
+            chooseCharacter(static_cast<FighterId>(i));
             pages->setCurrentWidget(selector);
         });
     }
@@ -762,8 +845,9 @@ GameWindow::GameWindow(QWidget *parent) : QWidget(parent)
     fighterGroup->setExclusive(true);
     mapGojoButton = new QPushButton(QStringLiteral("GOJO"), selector);
     mapZukoButton = new QPushButton(QStringLiteral("ZUKO"), selector);
+    mapRemButton = new QPushButton(QStringLiteral("REM"), selector);
     const QString fighterStyle = QStringLiteral("QPushButton {background:#27223e;color:white;border:1px solid #7966b4;border-radius:5px;padding:8px;font-size:16px;font-weight:bold;} QPushButton:checked {background:#6852b5;border:2px solid #e0d4ff;} QPushButton:hover {background:#4a397c;}");
-    for (auto *button : {mapGojoButton, mapZukoButton}) {
+    for (auto *button : {mapGojoButton, mapZukoButton, mapRemButton}) {
         button->setCheckable(true);
         button->setMinimumHeight(36);
         button->setCursor(Qt::PointingHandCursor);
@@ -771,10 +855,14 @@ GameWindow::GameWindow(QWidget *parent) : QWidget(parent)
         fighterGroup->addButton(button);
         fighters->addWidget(button);
     }
-    connect(mapGojoButton, &QPushButton::clicked, this, [this]{chooseCharacter(false);});
-    connect(mapZukoButton, &QPushButton::clicked, this, [this]{chooseCharacter(true);});
+    connect(mapGojoButton, &QPushButton::clicked, this, [this]{chooseCharacter(FighterId::Gojo);});
+    connect(mapZukoButton, &QPushButton::clicked, this, [this]{chooseCharacter(FighterId::Zuko);});
+    connect(mapRemButton, &QPushButton::clicked, this, [this]{chooseCharacter(FighterId::Rem);});
     selectionLayout->addLayout(fighters);
-    chooseCharacter(false);
+    opponentChoice=new QComboBox(selector);
+    opponentChoice->setStyleSheet("QComboBox{background:#27223e;color:white;padding:5px;} QAbstractItemView{background:#27223e;color:white;}");
+    selectionLayout->addWidget(opponentChoice);
+    chooseCharacter(FighterId::Gojo);
     auto *grid = new QGridLayout;
     grid->setSpacing(9);
     for (int i=0;i<static_cast<int>(stages.size());++i) {
@@ -806,17 +894,21 @@ void GameWindow::play()
     pages->setCurrentWidget(characterSelector);
 }
 
-void GameWindow::chooseCharacter(bool useZuko)
+void GameWindow::chooseCharacter(FighterId id)
 {
-    selectedZuko = useZuko;
-    mapGojoButton->setChecked(!useZuko);
-    mapZukoButton->setChecked(useZuko);
-    stageHint->setText(useZuko ? QStringLiteral("PERSONAJE ACTIVO: ZUKO") : QStringLiteral("PERSONAJE ACTIVO: SATORU GOJO"));
+    selectedFighter=id;
+    mapGojoButton->setChecked(id==FighterId::Gojo);
+    mapZukoButton->setChecked(id==FighterId::Zuko);
+    mapRemButton->setChecked(id==FighterId::Rem);
+    const QString names[]{QStringLiteral("GOJO"),QStringLiteral("ZUKO"),QStringLiteral("REM")};
+    stageHint->setText(QStringLiteral("P1: ")+names[static_cast<int>(id)]+QStringLiteral(" / ELIGE RIVAL Y MAPA"));
+    opponentChoice->clear();
+    for(int i=0;i<3;++i) if(i!=static_cast<int>(id)) opponentChoice->addItem(QStringLiteral("RIVAL: ")+names[i],i);
 }
 
 void GameWindow::selectStage(int index)
 {
-    arena->start(index, selectedZuko);
+    arena->start(index,selectedFighter,static_cast<FighterId>(opponentChoice->currentData().toInt()));
     pages->setCurrentWidget(arena);
     arena->setFocus(Qt::OtherFocusReason);
 }

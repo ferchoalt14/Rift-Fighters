@@ -1,22 +1,10 @@
-IMPORTANTE: INSTALACION LIMPIA
+RIFT FIGHTERS - P08 HUD Y REM
 
-1. Cerrar el proyecto anterior en Qt Creator.
-2. Extraer el ZIP en una ubicacion nueva, sin copiar sobre RiftFighters ni dentro de sprites, scenarios o tests.
-3. Abrir unicamente RiftFighters_P06_Limpio/CMakeLists.txt. Seleccionar el kit Qt y una carpeta de build nueva (por ejemplo build-P06-Limpio).
-4. Compilar Ctrl+B. En Run Settings, seleccionar RiftFighters_Zuko06 y ejecutar Ctrl+R. La ventana debe decir Rift Fighters - P06.2 Limpio.
-5. Si aparece No executable specified, comprobar primero que la compilacion haya terminado bien y elegir el target de ejecucion indicado.
+Abrir el unico CMakeLists.txt de la raiz en Qt Creator. Target conservado: RiftFighters_Zuko06.
+Para actualizar por encima, cerrar Qt Creator, extraer el ZIP en la carpeta que contiene RiftFighters y aceptar reemplazar los archivos. Eliminar la carpeta build y las configuraciones antiguas de Qt Creator si se ejecuta otra version; el ZIP no puede borrar archivos viejos que ya existan. La ventana debe decir Rift Fighters - P08 HUD y Rem.
 
-Este paquete contiene una raiz, 128 sprites de Gojo/Zuko, 13 panoramas y dos archivos de pruebas. Las partes A/B originales siguen en los ZIP anteriores; no se usan en esta version del juego. No contiene builds ni configuraciones antiguas.
+Seleccion: Gojo, Zuko, Rem. Elegir rival (distinto del jugador) y escenario. Rival de entrenamiento sin IA. Rem: A/D/W unicamente; sus acciones de combate y reacciones graficas exclusivas estan pendientes. Rem puede recibir danio y desplazamiento como rival, mostrando pose provisional.
 
-RIFT FIGHTERS — PROTOTIPO 06.2 LIMPIO
+HUD: 18 PNG originales adaptados a sus cavidades, con relleno recortado horizontalmente e interpolacion suave. P1 y rival: nombres sin reflejar, rellenos en sentidos opuestos. Vida maxima provisional: 1000; energia maxima: 100. Los golpes reales reducen la vida del rival. Los botones de simulacion P1 HP +/-100 permiten probar incluso cero sin terminar la ronda; P1 y RIVAL ULT +/-25 modifican energia independientemente. N reinicia vida, energia, posiciones y efectos. La energia todavia no se genera ni consume automaticamente; F sigue libre para Gojo y Zuko. Burn, cooldowns y stacks pendientes. Los valores siguen en combatdata.h; el dibujo de barras en hud.cpp; Rem hereda de Character.
 
-Extraer en una carpeta nueva y abrir el CMakeLists.txt en Qt Creator (Qt 6/Qt 5, C++17). Compilar con Ctrl+B y ejecutar el target RiftFighters_Zuko06 con Ctrl+R. La ventana dice Rift Fighters - P06.2 Limpio.
-
-JUGAR -> personaje -> mapa. Se mantienen los 13 mapas panoramicos.
-A/D movimiento, W salto, S agacharse, Q guardia, clic izquierdo golpe, clic derecho patada, E/R especiales, F ultimate, T caida, H reaccion. Con Zuko: V victoria, B derrota. Los botones de prueba tambien aparecen en pantalla. ESC vuelve a mapas.
-
-Al entrar a la arena: poses de inicio y transicion a idle. Zuko usa sus dos poses de inicio; Gojo usa gojoInicio. Victoria y derrota de Zuko vuelven a idle tras 2.6 s para poder repetir pruebas. La ultimate usa 7 frames, DragonBeam con origen fijo en la boca del dragon durante el lanzamiento, extension de 0.55 s, explosion visual en el extremo y desvanecimiento. Todavia sin enemigos ni hitboxes. La explosion simula el contacto, no produce dano.
-
-Se mantienen las clases Character, GojoAnimation y Zuko. Se reutilizan los estados comunes de reaccion, vuelo, caida, recuperacion, introduccion y resultado. No se implementan aun vida, dano, burn, recargas, stacks ni medidor ultimate.
-
-Pruebas sin Qt: cmake -S . -B build-test -DRIFT_BUILD_GAME=OFF -DRIFT_BUILD_TESTS=ON; cmake --build build-test; ctest --test-dir build-test --output-on-failure. Las pruebas son opcionales y no se compilan por defecto.
+Pruebas: cmake -S . -B build-tests -DRIFT_BUILD_GAME=OFF -DRIFT_BUILD_TESTS=ON; cmake --build build-tests; ctest --test-dir build-tests --output-on-failure. Las tres pruebas de logica pasaron. El SDK de Qt no esta disponible en el entorno de generacion, por lo que queda pendiente compilar y probar la interfaz Qt/MinGW.

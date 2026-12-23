@@ -16,12 +16,22 @@ constexpr double backFrameDuration = 0.13;
 void Character::reset()
 {
     current = Standing;
+    resultLocked = false; knockbackSpeed = -420.0; ++serial;
     elapsed = y = velocity = 0.0;
     x = startX;
     crouchHeld = leftHeld = rightHeld = guardHeld = false;
 }
 
 void Character::beginRound() { reset(); enter(Introducing); }
+void Character::place(double position) { x = std::clamp(position, minX, rightLimit()); }
+void Character::finishRound(bool won) { testResult(won); resultLocked = true; }
+void Character::receiveHit(bool launch, double horizontalVelocity) {
+    if (resultLocked || current == Introducing) return;
+    if (!launch && (current == Knockback || current == LaunchPrep || current == Downed || current == Recovering)) return;
+    knockbackSpeed = horizontalVelocity;
+    y = velocity = 0.0;
+    enter(launch ? LaunchPrep : HitReact);
+}
 
 void Character::testResult(bool won) {
     const double oldX = x;
@@ -37,6 +47,7 @@ void Character::setArenaWidth(double width)
 void Character::enter(State next)
 {
     current = next;
+    ++serial;
     elapsed = 0.0;
 }
 
@@ -75,17 +86,20 @@ void Character::jump()
 
 void Character::punch()
 {
+    if (!supportsCombatActions()) return;
     if (canStartAction() && !crouchHeld && !guardHeld)
         enter(Punching);
 }
 
 void Character::kick()
 {
+    if (!supportsCombatActions()) return;
     if (canStartAction() && !crouchHeld && !guardHeld) enter(Kicking);
 }
 
 void Character::setGuard(bool down)
 {
+    if (!supportsCombatActions()) return;
     guardHeld = down;
     if (down && (canStartAction() || current == GuardExit)) enter(GuardEnter);
     else if (!down && (current == GuardEnter || current == Guarding)) enter(GuardExit);
@@ -94,12 +108,12 @@ void Character::setGuard(bool down)
 void Character::testHit(bool launch)
 {
     if (current == Introducing || current == Celebrating || current == Defeated || current == LaunchPrep || current == Knockback || current == Downed || current == Recovering) return;
-    y = velocity = 0.0;
-    enter(launch ? LaunchPrep : HitReact);
+    receiveHit(launch);
 }
 
 void Character::setCrouch(bool down)
 {
+    if (!supportsCombatActions()) return;
     crouchHeld = down;
     if (down && (canStartAction() || current == CrouchExit))
         enter(CrouchEnter);
@@ -116,7 +130,7 @@ void Character::step(double dt)
         if (elapsed >= introDuration()) resumeGround();
         break;
     case Celebrating: case Defeated:
-        if (elapsed >= 2.6) resumeGround();
+        if (!resultLocked && elapsed >= 2.6) resumeGround();
         break;
     case Standing:
         resumeGround();
@@ -186,7 +200,7 @@ void Character::step(double dt)
         if (elapsed >= 0.20) { velocity = 580.0; enter(Knockback); }
         break;
     case Knockback:
-        x = std::max(minX, x - 420.0 * dt);
+        place(x + knockbackSpeed * dt);
         y += velocity * dt - 0.5 * gravity * dt * dt;
         velocity -= gravity * dt;
         if (y <= 0.0 && velocity < 0.0) { y = velocity = 0.0; enter(Downed); }

@@ -11,10 +11,10 @@ if(RIFT_BUILD_GAME)
     find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
     add_executable(RiftFighters_Zuko06 WIN32
         main.cpp
-        gamewindow.h gamewindow.cpp
+        gamewindow.h gamewindow.cpp hud.h hud.cpp meterdisplay.h
         character.h character.cpp
-        ability.h stage.h combatdata.h zuko.h zuko.cpp
-        gojoanimation.h gojoanimation.cpp
+        ability.h stage.h combatdata.h combatround.h combatround.cpp zuko.h zuko.cpp
+        gojoanimation.h gojoanimation.cpp rem.h rem.cpp
         sprites.qrc
     )
     set_target_properties(RiftFighters_Zuko06 PROPERTIES AUTORCC ON)
@@ -29,4 +29,6 @@ if(RIFT_BUILD_TESTS)
     add_test(NAME AnimationTest COMMAND AnimationTest)
     add_executable(ZukoTest tests/zuko_test.cpp character.cpp zuko.cpp)
     add_test(NAME ZukoTest COMMAND ZukoTest)
+    add_executable(CombatTest tests/combat_test.cpp combatround.cpp character.cpp gojoanimation.cpp zuko.cpp rem.cpp)
+    add_test(NAME CombatTest COMMAND CombatTest)
 endif()

@@ -15,6 +15,7 @@ public:
     inline static constexpr AbilitySpec purpleSpec{1040,100000,0.52,0,0,ForceEffect::None};
     const char *name() const override { return "Satoru Gojo"; }
     void reset() override;
+    Frame frame() const override;
     void step(double dt) override;
     void special1() override { castRed(); }
     void special2() override { castBlue(); }
@@ -31,6 +32,7 @@ protected:
     void stepAbility(double dt) override;
     Frame abilityFrame() const override;
 private:
+    friend class CombatRound;
     Projectile red, blue, purple;
     bool released = false;
     void startCast(State next, const Projectile &p);

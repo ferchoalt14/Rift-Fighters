@@ -26,12 +26,17 @@
     <file>sprites/Gojo/gojoBlue2.png</file>
     <file>sprites/Gojo/gojoBlue3.png</file>
     <file>sprites/Gojo/gojoBlue4.png</file>
+    <file>sprites/Gojo/gojoEmptyHealthBar.png</file>
+    <file>sprites/Gojo/gojoEmptyUltimateBar.png</file>
+    <file>sprites/Gojo/gojoFullHealthBar.png</file>
+    <file>sprites/Gojo/gojoFullUltimateBar.png</file>
     <file>sprites/Gojo/gojoGettingUp.png</file>
     <file>sprites/Gojo/gojoGettingUp2.png</file>
     <file>sprites/Gojo/gojoGettingUp3.png</file>
     <file>sprites/Gojo/gojoGround.png</file>
     <file>sprites/Gojo/gojoGuard1.png</file>
     <file>sprites/Gojo/gojoGuard2.png</file>
+    <file>sprites/Gojo/gojoHealthFrame.png</file>
     <file>sprites/Gojo/gojoHitted1.png</file>
     <file>sprites/Gojo/gojoHitted2.png</file>
     <file>sprites/Gojo/gojoIdle.png</file>
@@ -43,6 +48,11 @@
     <file>sprites/Gojo/gojoKick2.png</file>
     <file>sprites/Gojo/gojoKick3.png</file>
     <file>sprites/Gojo/gojoKneel.png</file>
+    <file>sprites/Gojo/gojoLose1.png</file>
+    <file>sprites/Gojo/gojoLose2.png</file>
+    <file>sprites/Gojo/gojoLose3.png</file>
+    <file>sprites/Gojo/gojoLose4.png</file>
+    <file>sprites/Gojo/gojoLose5.png</file>
     <file>sprites/Gojo/gojoPresentation.png</file>
     <file>sprites/Gojo/gojoPunch1.png</file>
     <file>sprites/Gojo/gojoPunch2.png</file>
@@ -62,11 +72,15 @@
     <file>sprites/Gojo/gojoUlti6.png</file>
     <file>sprites/Gojo/gojoUlti7.png</file>
     <file>sprites/Gojo/gojoUlti9.png</file>
+    <file>sprites/Gojo/gojoUltimateFrame.png</file>
     <file>sprites/Gojo/gojoWalk1.png</file>
     <file>sprites/Gojo/gojoWalk2.png</file>
     <file>sprites/Gojo/gojoWalk3.png</file>
     <file>sprites/Gojo/gojoWalk4.png</file>
     <file>sprites/Gojo/gojoWalk5.png</file>
+    <file>sprites/Gojo/gojoWin1.png</file>
+    <file>sprites/Gojo/gojoWin2.png</file>
+    <file>sprites/Gojo/gojoWin3.png</file>
     <file>sprites/Gojo/gojoulti8.png</file>
     <file>sprites/Gojo/hollowPurple1.png</file>
     <file>sprites/Gojo/hollowPurple2.png</file>
@@ -90,6 +104,7 @@
     <file>sprites/Zuko/zukoBackingUp4.png</file>
     <file>sprites/Zuko/zukoBackingUp5.png</file>
     <file>sprites/Zuko/zukoCrouchJump.png</file>
+    <file>sprites/Zuko/zukoEmptyHealthBar.png</file>
     <file>sprites/Zuko/zukoFireBall1.png</file>
     <file>sprites/Zuko/zukoFireBall2.png</file>
     <file>sprites/Zuko/zukoFireBall3.png</file>
@@ -101,11 +116,13 @@
     <file>sprites/Zuko/zukoFists3.png</file>
     <file>sprites/Zuko/zukoFists4.png</file>
     <file>sprites/Zuko/zukoFists6.png</file>
+    <file>sprites/Zuko/zukoFullHealthBar.png</file>
     <file>sprites/Zuko/zukoGround1.png</file>
     <file>sprites/Zuko/zukoGround2.png</file>
     <file>sprites/Zuko/zukoGround3.png</file>
     <file>sprites/Zuko/zukoGround4.png</file>
     <file>sprites/Zuko/zukoGround5.png</file>
+    <file>sprites/Zuko/zukoHealthFrame.png</file>
     <file>sprites/Zuko/zukoHitted1.png</file>
     <file>sprites/Zuko/zukoHitted2.png</file>
     <file>sprites/Zuko/zukoHittedHard1.png</file>
@@ -134,6 +151,9 @@
     <file>sprites/Zuko/zukoUlti5.png</file>
     <file>sprites/Zuko/zukoUlti6.png</file>
     <file>sprites/Zuko/zukoUlti7.png</file>
+    <file>sprites/Zuko/zukoUltimateEmpty.png</file>
+    <file>sprites/Zuko/zukoUltimateFrame.png</file>
+    <file>sprites/Zuko/zukoUltimateFull.png</file>
     <file>sprites/Zuko/zukoWalk1.png</file>
     <file>sprites/Zuko/zukoWalk2.png</file>
     <file>sprites/Zuko/zukoWalk3.png</file>
@@ -141,5 +161,31 @@
     <file>sprites/Zuko/zukoWin2.png</file>
     <file>sprites/Zuko/zukoWin3.png</file>
     <file>sprites/Zuko/zukojCrouchJump2.png</file>
+    <file>sprites/rem/remBackingUp1.png</file>
+    <file>sprites/rem/remBackingUp3.png</file>
+    <file>sprites/rem/remBackingup2.png</file>
+    <file>sprites/rem/remBackingup4.png</file>
+    <file>sprites/rem/remBackingup5.png</file>
+    <file>sprites/rem/remBackingup6.png</file>
+    <file>sprites/rem/remHealthBarEmpty.png</file>
+    <file>sprites/rem/remHealthBarFull.png</file>
+    <file>sprites/rem/remHealthFrame.png</file>
+    <file>sprites/rem/remIdle.png</file>
+    <file>sprites/rem/remJump1.png</file>
+    <file>sprites/rem/remJump2.png</file>
+    <file>sprites/rem/remJump3.png</file>
+    <file>sprites/rem/remJump4.png</file>
+    <file>sprites/rem/remJump5.png</file>
+    <file>sprites/rem/remJump6.png</file>
+    <file>sprites/rem/remJump7.png</file>
+    <file>sprites/rem/remUltimateBarEmpty.png</file>
+    <file>sprites/rem/remUltimateBarFull.png</file>
+    <file>sprites/rem/remUltimateFrame.png</file>
+    <file>sprites/rem/remWalk1.png</file>
+    <file>sprites/rem/remWalk2.png</file>
+    <file>sprites/rem/remWalk3.png</file>
+    <file>sprites/rem/remWalk4.png</file>
+    <file>sprites/rem/remWalk5.png</file>
+    <file>sprites/rem/remWalk6.png</file>
   </qresource>
 </RCC>

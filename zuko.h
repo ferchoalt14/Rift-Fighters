@@ -48,6 +48,7 @@ protected:
     void stepAbility(double dt) override;
     Frame abilityFrame() const override;
 private:
+    friend class CombatRound;
     Projectile ball;
     FireWall wall;
     DragonBeam beam;

@@ -10,8 +10,11 @@
 #include "gojoanimation.h"
 #include "zuko.h"
 #include "stage.h"
+#include "combatround.h"
+#include "hud.h"
 
 class QLabel;
+class QComboBox;
 class QPushButton;
 class QStackedWidget;
 class QKeyEvent;
@@ -24,7 +27,7 @@ class Arena : public QWidget
 {
 public:
     explicit Arena(QWidget *parent = nullptr);
-    void start(int stageIndex, bool useZuko);
+    void start(int stageIndex, FighterId selected, FighterId opponent);
     void stop();
 protected:
     void paintEvent(QPaintEvent *) override;
@@ -39,7 +42,9 @@ private:
         double scale = 0.23;
         double anchorX = 590.0;
     };
-    std::array<Sprite, Character::FrameCount> sprites, zukoSprites;
+    std::array<Sprite, Character::FrameCount> sprites, zukoSprites, remSprites;
+    std::array<FighterHud,3> hud;
+    MeterDisplay playerMeters, rivalMeters;
     QPixmap fireBallSprite, fireImpactSprite, fireWallSprite, dragonBreathSprite, fireUltiImpactSprite;
     std::array<QPixmap, 4> redSprites;
     std::array<QPixmap, 3> blueSprites, purpleSprites;
@@ -49,8 +54,14 @@ private:
     double floorY = 475.0;
     GojoAnimation gojo;
     Zuko zuko;
+    Rem rem;
+    FighterId selectedId = FighterId::Gojo, opponentId = FighterId::Zuko;
+    bool isRem() const { return selectedId == FighterId::Rem; }
     Character *player = &gojo;
     bool isZuko = false;
+    CombatRound combat;
+    int activeStage = 0;
+    double cameraZoom = 1.0;
     QTimer timer;
     QElapsedTimer clock;
     bool leftHeld = false;
@@ -58,7 +69,11 @@ private:
     double cameraX = 0.0;
     void loadSprites();
     void loadZukoSprites();
+    void loadRemSprites();
+    void loadHud();
     void drawZukoEffects(QPainter &p);
+    void drawFighter(QPainter &p, const Character &fighter, FighterId id, bool mirrored);
+    void drawHealth(QPainter &p);
     void tick();
     void drawRed(QPainter &p);
     void drawBlue(QPainter &p);
@@ -77,8 +92,10 @@ private:
     QLabel *stageHint;
     QPushButton *mapGojoButton = nullptr;
     QPushButton *mapZukoButton = nullptr;
-    void chooseCharacter(bool useZuko);
-    bool selectedZuko = false;
+    QPushButton *mapRemButton = nullptr;
+    QComboBox *opponentChoice = nullptr;
+    void chooseCharacter(FighterId id);
+    FighterId selectedFighter = FighterId::Gojo;
     QPushButton *playButton;
     void play();
     void selectStage(int index);

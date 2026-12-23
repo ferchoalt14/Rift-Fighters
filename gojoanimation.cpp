@@ -46,3 +46,14 @@ Character::Frame GojoAnimation::abilityFrame() const {
     if (elapsed>=0.57) index=2;
     return static_cast<Frame>(first+index);
 }
+
+Character::Frame GojoAnimation::frame() const {
+    if (current == Celebrating) return elapsed < .45 ? Win1 : (elapsed < .95 ? Win2 : Win3);
+    if (current == Defeated) {
+        if (elapsed < .40) return Lose1;
+        if (elapsed < .80) return Lose2;
+        if (elapsed < 1.30) return Lose3;
+        return elapsed < 1.90 ? Lose4 : Lose5;
+    }
+    return Character::frame();
+}
