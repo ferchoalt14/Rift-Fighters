@@ -5,6 +5,7 @@
 
 class GojoAnimation final : public Character {
 public:
+    GojoAnimation() : Character(SpecialCooldowns::gojoRed, SpecialCooldowns::gojoBlue) {}
     static constexpr Frame Red1 = Special1Frame1, Red2 = Special1Frame2, Red3 = Special1Frame3, Red4 = Special1Frame4;
     static constexpr Frame Blue1 = Special2Frame1, Blue2 = Special2Frame2, Blue3 = Special2Frame3, Blue4 = Special2Frame4;
     static constexpr State CastingRed = CastingSpecial1;

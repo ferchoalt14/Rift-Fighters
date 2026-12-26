@@ -10,7 +10,8 @@ void GojoAnimation::reset() {
 }
 void GojoAnimation::startCast(State next, const Projectile &p) {
     if (canStartAction() && !guardHeld && !crouchHeld && p.phase == ProjectilePhase::Inactive) {
-        released=false; enter(next);
+        if (next==CastingUltimate) { released=false; enter(next); }
+        else if (startSpecial(next)) released=false;
     }
 }
 void GojoAnimation::castRed() { startCast(CastingSpecial1,red); }

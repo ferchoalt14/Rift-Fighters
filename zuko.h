@@ -6,6 +6,8 @@
 
 struct FireWall {
     static constexpr double riseTime = 0.24, holdTime = 3.0, fadeTime = 0.35;
+    static constexpr double collisionRadius = 110.0;
+    bool solid() const { return active && age < riseTime + holdTime; }
     bool active = false;
     double x = 0, age = 0;
     void reset() { *this = FireWall{}; }
@@ -27,10 +29,10 @@ struct DragonBeam {
 
 class Zuko final : public Character {
 public:
+    Zuko() : Character(SpecialCooldowns::zukoBall, SpecialCooldowns::zukoWall) {}
     static constexpr AbilitySpec fireballSpec{640, 490, 0.45, 0, 0, ForceEffect::None};
-    // Future combat integration: not consumed or applied in this prototype.
-    inline static constexpr AbilityRules fireballRules{StatusEffect::Burn};
-    inline static constexpr AbilityRules wallRules{StatusEffect::Burn};
+    inline static constexpr AbilityRules fireballRules=zukoRules.special1;
+    inline static constexpr AbilityRules wallRules=zukoRules.special2;
     const char *name() const override { return "Zuko"; }
     void reset() override;
     void step(double dt) override;

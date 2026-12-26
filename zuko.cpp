@@ -4,12 +4,12 @@
 void Zuko::reset() { Character::reset(); ball.reset(); wall.reset(); beam.reset(); released = false; }
 void Zuko::special1() {
     if (canStartAction() && !guardHeld && !crouchHeld && ball.phase == ProjectilePhase::Inactive) {
-        released = false; enter(CastingSpecial1);
+        if (startSpecial(CastingSpecial1)) released = false;
     }
 }
 void Zuko::special2() {
     if (canStartAction() && !guardHeld && !crouchHeld && !wall.active) {
-        released = false; enter(CastingSpecial2);
+        if (startSpecial(CastingSpecial2)) released = false;
     }
 }
 double DragonBeam::length() const {
@@ -44,7 +44,7 @@ void Zuko::stepAbility(double) {
         if (elapsed >= 0.51) resumeGround();
     } else if (current == CastingSpecial2) {
         if (elapsed >= 0.32 && !released) {
-            wall.launch(std::min(x + 120, arenaWidth() - 60)); released = true;
+            wall.launch(std::min(x + 120, rightLimit() - FireWall::collisionRadius)); released = true;
         }
         if (elapsed >= 0.56) resumeGround();
     }

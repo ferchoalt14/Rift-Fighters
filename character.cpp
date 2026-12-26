@@ -16,6 +16,8 @@ constexpr double backFrameDuration = 0.13;
 void Character::reset()
 {
     current = Standing;
+    special1Charges_.reset(); special2Charges_.reset();
+    statusMovementFactor_ = 1.0;
     resultLocked = false; knockbackSpeed = -420.0; ++serial;
     elapsed = y = velocity = 0.0;
     x = startX;
@@ -51,6 +53,15 @@ void Character::enter(State next)
     elapsed = 0.0;
 }
 
+bool Character::startSpecial(State next)
+{
+    if (!canStartAction() || guardHeld || crouchHeld) return false;
+    if (next != CastingSpecial1 && next != CastingSpecial2) return false;
+    auto &charges = next==CastingSpecial1 ? special1Charges_ : special2Charges_;
+    if (!charges.consume()) return false;
+    enter(next); return true;
+}
+
 bool Character::canStartAction() const
 {
     return current == Standing || current == Walking || current == BackingUp;
@@ -61,8 +72,8 @@ void Character::resumeGround()
     State next = Standing;
     if (guardHeld) next = GuardEnter;
     else if (crouchHeld) next = CrouchEnter;
-    else if (leftHeld && !rightHeld && x > minX) next = BackingUp;
-    else if (rightHeld && !leftHeld && x < rightLimit()) next = Walking;
+    else if (leftHeld && !rightHeld && x > minX) next = facingLeft_ ? Walking : BackingUp;
+    else if (rightHeld && !leftHeld && x < rightLimit()) next = facingLeft_ ? BackingUp : Walking;
     if (current != next) enter(next);
 }
 
@@ -108,7 +119,7 @@ void Character::setGuard(bool down)
 void Character::testHit(bool launch)
 {
     if (current == Introducing || current == Celebrating || current == Defeated || current == LaunchPrep || current == Knockback || current == Downed || current == Recovering) return;
-    receiveHit(launch);
+    receiveHit(launch,launch?-420.0:0.0);
 }
 
 void Character::setCrouch(bool down)
@@ -124,6 +135,7 @@ void Character::setCrouch(bool down)
 void Character::step(double dt)
 {
     dt = std::clamp(dt, 0.0, 0.05);
+    if (!resultLocked && current != Introducing) { special1Charges_.step(dt); special2Charges_.step(dt); }
     elapsed += dt;
     switch (current) {
     case Introducing:
@@ -136,11 +148,11 @@ void Character::step(double dt)
         resumeGround();
         break;
     case Walking:
-        x = std::min(rightLimit(), x + walkSpeed * dt);
+        place(x + (facingLeft_?-1.0:1.0) * walkSpeed * effectiveMovementMultiplier() * dt);
         resumeGround();
         break;
     case BackingUp:
-        x = std::max(minX, x - backSpeed * dt);
+        place(x + (facingLeft_?1.0:-1.0) * backSpeed * effectiveMovementMultiplier() * dt);
         resumeGround();
         break;
     case JumpPrep:
@@ -194,13 +206,14 @@ void Character::step(double dt)
         stepAbility(dt);
         break;
     case HitReact:
+        if (elapsed < .20) place(x + knockbackSpeed * .20 * dt);
         if (elapsed >= 0.28) resumeGround();
         break;
     case LaunchPrep:
         if (elapsed >= 0.20) { velocity = 580.0; enter(Knockback); }
         break;
     case Knockback:
-        place(x + knockbackSpeed * dt);
+        place(x + knockbackSpeed * effectiveMovementMultiplier() * dt);
         y += velocity * dt - 0.5 * gravity * dt * dt;
         velocity -= gravity * dt;
         if (y <= 0.0 && velocity < 0.0) { y = velocity = 0.0; enter(Downed); }

@@ -18,7 +18,7 @@ void MeterArt::load(const QString &folder, const char *frameName, const char *em
     }
     if(right>=left && bottom>=top) cavity=QRect(QPoint(left,top),QPoint(right,bottom));
 }
-void MeterArt::draw(QPainter &p, const QRectF &target, double fraction, bool right, bool charged) const {
+void MeterArt::draw(QPainter &p, const QRectF &target, double fraction, bool right, bool /*charged*/) const {
     if(frame.isNull() || cavity.isEmpty()) return;
     fraction=std::clamp(fraction,0.0,1.0);
     p.save(); p.setRenderHint(QPainter::SmoothPixmapTransform,true);
@@ -31,9 +31,5 @@ void MeterArt::draw(QPainter &p, const QRectF &target, double fraction, bool rig
         p.drawPixmap(target,fill,QRectF(fill.rect())); p.restore();
     }
     p.drawPixmap(target,frame,QRectF(frame.rect()));
-    if(charged && fraction>=.999) {
-        p.setPen(QColor(255,244,210)); QFont f=p.font(); f.setPixelSize(10); f.setBold(true); p.setFont(f);
-        p.drawText(QRectF(x,y+h+3,w,14),Qt::AlignCenter,QStringLiteral("ULTIMATE LISTA"));
-    }
     p.restore();
 }
